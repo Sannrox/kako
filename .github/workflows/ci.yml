@@ -85,6 +85,8 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - run: cargo clippy --locked --workspace --all-targets -- -D warnings
       - run: cargo clippy --locked -p kako-source-sekai --features sekai-client --all-targets -- -D warnings
+      # Library code only: tests and the binary may still panic.
+      - run: cargo clippy --locked --workspace --features kako-source-sekai/sekai-client --lib -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic -D unsafe_code
 
   workflow-skills:
     name: Workflow Skills

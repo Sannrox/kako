@@ -275,12 +275,20 @@ fn definition_digest(spec: &JobSpec) -> String {
     hash_field(&mut hasher, &spec.input_dataset_id);
     hash_field(&mut hasher, &spec.output_dataset_id);
     hash_field(&mut hasher, &spec.quality_rule);
+    #[expect(
+        clippy::expect_used,
+        reason = "steps are derived structs of strings written to memory: no I/O, no failing serializer, no non-string map key"
+    )]
     let steps = serde_json::to_vec(&spec.steps).expect("steps json");
     hasher.update((steps.len() as u64).to_le_bytes());
     hasher.update(&steps);
     hash_field(&mut hasher, ISOLATED_CLASS);
     hash_field(&mut hasher, &spec.isolated_process.engine);
     hash_field(&mut hasher, &spec.isolated_process.runtime_image);
+    #[expect(
+        clippy::expect_used,
+        reason = "inputs are derived structs of strings written to memory: no I/O, no failing serializer, no non-string map key"
+    )]
     let inputs_json =
         serde_json::to_vec(&spec.isolated_process.inputs).expect("job spec inputs json");
     hasher.update((inputs_json.len() as u64).to_le_bytes());

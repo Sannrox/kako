@@ -614,6 +614,10 @@ fn finish_cooperative_or_kill(
 pub fn probe_network_exit() -> i32 {
     #[cfg(unix)]
     {
+        #[expect(
+            unsafe_code,
+            reason = "socket takes three integers and no pointers; a failure is the negative return checked below"
+        )]
         let fd = unsafe { libc::socket(libc::AF_INET, libc::SOCK_STREAM, 0) };
         if fd < 0 {
             let err = io::Error::last_os_error();
@@ -625,6 +629,10 @@ pub fn probe_network_exit() -> i32 {
                 }
             }
         }
+        #[expect(
+            unsafe_code,
+            reason = "fd is the open socket returned above, owned here and closed exactly once"
+        )]
         unsafe {
             libc::close(fd);
         }

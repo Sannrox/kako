@@ -52,6 +52,7 @@ cargo fmt --all -- --check
 cargo build --locked --workspace --all-targets
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo clippy --locked -p kako-source-sekai --features sekai-client --all-targets -- -D warnings
+cargo clippy --locked --workspace --features kako-source-sekai/sekai-client --lib -- -D warnings -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic -D unsafe_code
 cargo test --locked --workspace
 cargo test --locked -p kako-source-sekai --features sekai-client
 bash scripts/validate-workflow-skills.sh
@@ -63,6 +64,9 @@ python3 -m unittest discover -s tests -t .
 
 - `cargo fmt --all` formats before review.
 - `cargo clippy ... -D warnings` is required for ship-level local gates.
+- The `--lib` pass rejects `unwrap`, `expect`, `panic!`, and `unsafe` in
+  library code; tests and the binary are exempt. A site that must stay carries
+  `#[expect(<lint>, reason = "...")]`.
 - `scripts/validate-workflow-skills.sh` checks the shared Skill stubs and the
   contract headings of this file against agent-kit `main`.
 - `python3 scripts/adr-index --check` fails when the decision index in
