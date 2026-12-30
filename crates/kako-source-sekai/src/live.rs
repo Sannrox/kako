@@ -780,13 +780,12 @@ fn collect_input_pages(
     let mut budget = SnapshotBudget::default();
     loop {
         let page = fetch_page(&after_alias, after_row_id)?;
-        if page.is_empty() {
+        let Some(last) = page.last() else {
             break;
-        }
+        };
         for row in &page {
             budget.account(row)?;
         }
-        let last = page.last().expect("non-empty page");
         if last.alias == after_alias && last.row_id == after_row_id {
             return Err(SekaiSourceError::Transport(
                 "input snapshot page did not advance the read cursor".into(),

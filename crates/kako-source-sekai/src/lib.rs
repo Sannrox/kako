@@ -475,6 +475,10 @@ impl ClaimTransport for FakeClaimTransport {
 /// Helper for tests: a python isolated-process shaped job with one staged input.
 pub fn sample_claimed_job(scratch: &Path, runtime_id: &str) -> (Job, Fence) {
     let input = scratch.join("in.csv");
+    #[expect(
+        clippy::expect_used,
+        reason = "test helper no runner path calls; the write fails only if the caller's scratch directory is not writable, and then the test must stop"
+    )]
     std::fs::write(&input, "id\n1\n").expect("stage input");
     let job = Job {
         id: "run-1".into(),

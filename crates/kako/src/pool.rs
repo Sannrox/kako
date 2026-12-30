@@ -301,6 +301,10 @@ pub fn install_process_drain_signals() {
     extern "C" fn handle(_: libc::c_int) {
         PROCESS_DRAIN.store(true, Ordering::SeqCst);
     }
+    #[expect(
+        unsafe_code,
+        reason = "handle is a static extern \"C\" fn with the signature signal expects, and it only stores to an atomic, which is async-signal-safe"
+    )]
     unsafe {
         libc::signal(libc::SIGTERM, handle as *const () as libc::sighandler_t);
         libc::signal(libc::SIGINT, handle as *const () as libc::sighandler_t);
